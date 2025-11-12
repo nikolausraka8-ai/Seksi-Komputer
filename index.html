@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seksi Komputer</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background-color: #f8f9fa;
+  }
+  h1 {
+    text-align: center;
+    color: #2c3e50;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+  th, td {
+    padding: 10px;
+    text-align: center;
+    border: 1px solid #ccc;
+  }
+  th {
+    background-color: #007bff;
+    color: white;
+  }
+  tr.good { background-color: #d4edda; }      /* Baik */
+  tr.maintenance { background-color: #fff3cd; }/* Perlu Perawatan */
+  tr.broken { background-color: #f8d7da; }     /* Rusak */
+  button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .edit { background-color: #17a2b8; color: white; }
+  .save { background-color: #28a745; color: white; }
+  #addBtn {
+    margin-top: 15px;
+    background-color: #007bff;
+    color: white;
+  }
+</style>
+</head>
+<body>
+  <h1>Daftar Komputer Seksi Komputer</h1>
+
+  <table id="komputerTable">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Nama Komputer</th>
+        <th>Kondisi</th>
+        <th>Hal-hal yang Perlu Diperbarui</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <button id="addBtn">+ Tambah Komputer</button>
+
+<script>
+  const tableBody = document.querySelector("#komputerTable tbody");
+  const addBtn = document.getElementById("addBtn");
+
+  // Ambil data dari localStorage atau buat default 26 PC
+  let komputerList = JSON.parse(localStorage.getItem("komputerList")) || 
+    Array.from({ length: 26 }, (_, i) => ({
+      id: i + 1,
+      nama: "PC " + (i + 1),
+      kondisi: "Baik",
+      perbaikan: "-"
+    }));
+
+  function simpanData() {
+    localStorage.setItem("komputerList", JSON.stringify(komputerList));
+  }
+
+  function warnaBaris(kondisi) {
+    if (kondisi === "Baik") return "good";
+    if (kondisi === "Perlu Perawatan") return "maintenance";
+    return "broken";
+  }
+
+  function renderTabel() {
+    tableBody.innerHTML = "";
+    komputerList.forEach((pc, index) => {
+      const row = document.createElement("tr");
+      row.className = warnaBaris(pc.kondisi);
+      row.innerHTML = `
+        <td>${index + 1}</td>
+        <td><input type="text" value="${pc.nama}" disabled></td>
+        <td>
+          <select disabled>
+            <option ${pc.kondisi === "Baik" ? "selected" : ""}>Baik</option>
+            <option ${pc.kondisi === "Perlu Perawatan" ? "selected" : ""}>Perlu Perawatan</option>
+            <option ${pc.kondisi === "Rusak" ? "selected" : ""}>Rusak</option>
+          </select>
+        </td>
+        <td><input type="text" value="${pc.perbaikan}" disabled></td>
+        <td><button class="edit">Edit</button></td>
+      `;
+      const btn = row.querySelector("button");
+      const inputs = row.querySelectorAll("input, select");
+
+      btn.addEventListener("click", () => {
+        if (btn.textContent === "Edit") {
+          inputs.forEach(i => i.disabled = false);
+          btn.textContent = "Simpan";
+          btn.className = "save";
+        } else {
+          const [namaInput, kondisiSelect, perbaikanInput] = inputs;
+          pc.nama = namaInput.value;
+          pc.kondisi = kondisiSelect.value;
+          pc.perbaikan = perbaikanInput.value;
+          inputs.forEach(i => i.disabled = true);
+          btn.textContent = "Edit";
+          btn.className = "edit";
+          row.className = warnaBaris(pc.kondisi);
+          simpanData();
+        }
+      });
+
+      tableBody.appendChild(row);
+    });
+  }
+
+  addBtn.addEventListener("click", () => {
+    const newPC = {
+      id: komputerList.length + 1,
+      nama: "PC " + (komputerList.length + 1),
+      kondisi: "Baik",
+      perbaikan: "-"
+    };
+    komputerList.push(newPC);
+    simpanData();
+    renderTabel();
+  });
+
+  renderTabel();
+</script>
+</body>
+</html>
